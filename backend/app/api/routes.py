@@ -159,7 +159,8 @@ async def analyze_compliance(
     report = await compliance_service.analyze(tenant_key, payload.company_id, documents)
     await persistence_service.save_report(session, tenant_key=tenant_key, report_payload=report.model_dump(mode="json"))
     await persistence_service.save_audit_entries(
-        session, tenant_key=tenant_key, entries=[entry.model_dump(mode="json") for entry in audit_service.list_entries()]
+        session, tenant_key=tenant_key,
+        entries=[entry.model_dump(mode="json") for entry in audit_service.entries_for(report.workflow_id)],
     )
     return report.model_dump()
 

@@ -56,6 +56,7 @@ services:
       - backend
     volumes:
       - ./frontend:/app
+      - /app/node_modules  # keep the packages installed in the image; the mount above would hide them
 
   redis:
     image: redis:7-alpine

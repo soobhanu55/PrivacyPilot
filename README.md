@@ -63,6 +63,7 @@ The Annex IV draft comes from the former Statuta repo, which covered the same th
 - **Stub endpoints:** `/simulate-dsar` returns a placeholder and searches no data; `/generate-policy` fills a fixed template. Both say so in their output.
 - **Development mode is the default** (`ENV=development`): requests without a token act as the `demo-sme` tenant. Set `ENV=production` before exposing the API.
 - **The dashboard** still shows the report as before; the new fields (`method`, `not_applicable`, `data_flows`) are returned by the API but not rendered yet.
+- **The website cannot start an analysis or the Annex IV draft yet.** Both work through the API (`localhost:8000/docs`); the website covers login, upload and viewing results.
 - `/ask` with a Groq key is tested against a mocked HTTP transport only; its answer quality has not been evaluated.
 
 ## Run it
@@ -77,7 +78,7 @@ Demo login: tenant `demo-sme`, password `demo1234`. Three RBAC roles (owner/audi
 
 ```bash
 cd backend && pip install .[ml]
-pytest -q                          # 65 tests, no model download needed
+pytest -q                          # 66 tests, no model download needed
 python eval/eval_retrieval.py      # writes docs/retrieval_eval.md
 python eval/eval_chunking.py       # writes docs/chunking_eval.md (28-configuration grid, dev/test split)
 python eval/eval_gap_analysis.py   # writes docs/gap_eval.md
@@ -87,4 +88,4 @@ Full deployment configs, RBAC details and migrations in [`docs/DETAILS.md`](docs
 
 ## Test coverage
 
-65 tests, **80% line coverage** of `backend/app` (CI fails below 70%). Measured with `pytest --cov=app` from `backend/`.
+66 tests, **80% line coverage** of `backend/app` (CI fails below 70%). Measured with `pytest --cov=app` from `backend/`.

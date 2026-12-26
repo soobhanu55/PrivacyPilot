@@ -8,6 +8,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.api import routes
+from app.db.models import AuditLogRecord
 from app.models.schemas import AnalyzeRequest
 from app.services import gap_analysis
 from app.services.compliance_service import compliance_service
@@ -72,3 +73,15 @@ def test_stub_endpoints_say_what_they_are():
     assert "Vorlage" in policy["note_de"]
     dsar = asyncio.run(compliance_service.simulate_dsar("subject-1"))
     assert "Platzhalter" in dsar["result_de"]
+
+
+def test_each_analysis_saves_only_its_own_audit_entries(tmp_path):
+    saved = {}
+    for tenant in ("tenant-a", "tenant-b", "tenant-a"):
+        session = FakeSession([doc_row(tmp_path, "d1", "Text")])
+        analyze(AnalyzeRequest(company_id="acme", document_ids=["d1"]), session, tenant=tenant)
+        entries = [e for e in session.added if isinstance(e, AuditLogRecord)]
+        assert len(entries) == 5 and {e.tenant_key for e in entries} == {tenant}
+        assert len({e.workflow_id for e in entries}) == 1
+        saved.setdefault(entries[0].workflow_id, tenant)
+    assert len(saved) == 3

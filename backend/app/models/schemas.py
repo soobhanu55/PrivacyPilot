@@ -26,6 +26,7 @@ class RiskItem(BaseModel):
 
 
 class ComplianceReport(BaseModel):
+    workflow_id: str = ""  # links the report to its audit entries
     company_id: str
     compliance_score: int = Field(ge=0, le=100)
     summary_de: str

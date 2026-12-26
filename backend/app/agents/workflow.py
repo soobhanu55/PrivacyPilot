@@ -83,7 +83,7 @@ def recommendation_agent(state: AgentState) -> AgentState:
         summary = "Keine lesbaren Dokumente zum Analysieren. " + summary
     recommendations = [r.recommendation_de for r in risks]
     report = ComplianceReport(
-        company_id=state["company_id"], compliance_score=score, summary_de=summary, risks=risks,
+        workflow_id=state["workflow_id"], company_id=state["company_id"], compliance_score=score, summary_de=summary, risks=risks,
         next_actions_de=recommendations, method=state.get("method", ""),
         documents_analyzed=[d["filename"] for d in state.get("documents", [])],
         not_applicable=[f.obligation.id for f in findings if not f.applicable],
