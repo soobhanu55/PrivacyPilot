@@ -66,6 +66,12 @@ class PolicyRequest(BaseModel):
     context: str
 
 
+class AnnexIVRequest(BaseModel):
+    company_name: str = Field(min_length=1, max_length=200)
+    system_name: str = Field(min_length=1, max_length=200)
+    intended_purpose: str = Field(min_length=1, max_length=5000)
+
+
 class LoginRequest(BaseModel):
     tenant_key: str
     password: str

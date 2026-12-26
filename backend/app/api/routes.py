@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +14,7 @@ from app.db.models import Tenant
 from app.db.session import get_db_session
 from app.models.schemas import (
     AnalyzeRequest,
+    AnnexIVRequest,
     AskRequest,
     LoginRequest,
     MLRerankRequest,
@@ -23,7 +24,7 @@ from app.models.schemas import (
     RoleUpdateRequest,
     TokenResponse,
 )
-from app.services import qa_service
+from app.services import annex_iv, qa_service
 from app.services.audit_service import audit_service
 from app.services.compliance_service import compliance_service
 from app.services.persistence_service import persistence_service
@@ -183,6 +184,21 @@ async def generate_policy(
     _: None = Depends(require_roles("owner", "auditor")),
 ):
     return await compliance_service.generate_policy(payload)
+
+
+@router.post("/draft-annex-iv")
+async def draft_annex_iv(
+    payload: AnnexIVRequest,
+    tenant_key: str = Depends(get_current_tenant),
+    _: None = Depends(require_roles("owner", "auditor")),
+    session: AsyncSession = Depends(get_db_session),
+) -> Response:
+    report = await persistence_service.latest_report(session, tenant_key=tenant_key)
+    return Response(
+        annex_iv.draft_docx(payload, report),
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": 'attachment; filename="annex-iv-draft.docx"'},
+    )
 
 
 @router.get("/audit-log")

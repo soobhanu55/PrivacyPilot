@@ -9,6 +9,7 @@ Multi-tenant compliance SaaS for German SMEs. It reads a company's own policy do
 1. **Upload** TXT, Markdown, PDF or DOCX policy documents (per tenant, role-based access: owner / auditor / viewer).
 2. **Analyze** (`POST /analyze-compliance`): the documents are actually read and split into passages; vendors are detected (US cloud tools are flagged as possible third-country transfers); 10 obligations are each matched to the best evidence passage; applicability is decided from the text (the transfer rule only applies if third-country vendors appear, the AI Act oversight rule only if AI is mentioned); the result is a severity-weighted score plus one finding per open obligation, citing the article.
 3. **Ask** (`POST /ask`): question answering over the AI Act, NIS2 and CSRD (178 articles, official EUR-Lex text). Retrieval is local; an answer is generated only if a `GROQ_API_KEY` is set (Groq free tier), otherwise you get the retrieved articles.
+4. **Draft Annex IV documentation** (`POST /draft-annex-iv`): returns a Word file with the nine points of the technical documentation that the EU AI Act asks for. It fills in the system, provider and purpose you give it, adds what your latest gap analysis says about human oversight (Art. 14), and marks everything else as open. It is a German template, not generated text and not proof of conformity.
 
 Stack: FastAPI · Next.js · LangGraph · PostgreSQL/Alembic · Redis/Celery · multilingual-e5 embeddings · BM25 · Docker.
 
@@ -49,6 +50,10 @@ What this means in practice:
 
 On the included example policy (`sample-data/company-docs/example_datenschutzrichtlinie.txt`, hand-written) the analysis finds the DPO, processing agreements and 72-hour breach process, flags records of processing, deletion, consent, NIS2 reporting, transfer safeguards for the US vendors and chatbot oversight as open, and sends the security measures to review: 9 of 10 as intended, one conservative. That is one document, shown as a demo.
 
+## Merged projects
+
+The Annex IV draft comes from the former Statuta repo, which covered the same three regulations. Statuta listed eight points; this version has all nine and takes its findings from PrivacyPilot's own gap analysis. Statuta's relevance classifier was not moved because the repo had no trained model for it.
+
 ## Known limitations
 
 - **Ten obligations only** (GDPR Art. 7, 17, 28, 30, 33, 37, 46; NIS2 Art. 21, 23; AI Act Art. 14). It is not a full compliance audit and is not legal advice.
@@ -72,7 +77,7 @@ Demo login: tenant `demo-sme`, password `demo1234`. Three RBAC roles (owner/audi
 
 ```bash
 cd backend && pip install .[ml]
-pytest -q                          # 57 tests, no model download needed
+pytest -q                          # 65 tests, no model download needed
 python eval/eval_retrieval.py      # writes docs/retrieval_eval.md
 python eval/eval_chunking.py       # writes docs/chunking_eval.md (28-configuration grid, dev/test split)
 python eval/eval_gap_analysis.py   # writes docs/gap_eval.md
@@ -82,4 +87,4 @@ Full deployment configs, RBAC details and migrations in [`docs/DETAILS.md`](docs
 
 ## Test coverage
 
-57 tests, **79% line coverage** of `backend/app` (CI fails below 70%). Measured with `pytest --cov=app` from `backend/`.
+65 tests, **80% line coverage** of `backend/app` (CI fails below 70%). Measured with `pytest --cov=app` from `backend/`.
