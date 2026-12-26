@@ -30,7 +30,7 @@ Both evaluations are reproducible (`python eval/eval_retrieval.py`, `python eval
 
 **Plain dense retrieval won, so it is the default.** BM25 cannot match German questions to English law text, which drags the fusion down, and the cross-encoder used here is English-only. An earlier version of this README reported "Hit@1 95%" for a reranker; that evaluation gave each question only 3 candidates (one right, two unrelated), so random chance was already 33%. It has been replaced by the harder test above.
 
-**Chunking and config search (`docs/chunking_eval.md`).** Seven chunking strategies (whole article, word windows of 60/120/250/400, semantic sentence splitting) times four retrieval modes were searched, selecting on half the questions and scoring on the other half. Dense retrieval beat BM25 at every chunk size; chunk size and semantic splitting made no reliable difference (18 test questions, intervals about +/-0.2), and the dev-selected configuration did not beat the shipped default on the held-out half, so the default stays. This absorbs the retrieval-strategy and chunking benchmark of the former RAGForge repo, with a held-out split instead of selecting and reporting on the same questions.
+**Chunking and config search (`docs/chunking_eval.md`).** Seven chunking strategies (whole article, word windows of 60/120/250/400, semantic sentence splitting) times four retrieval modes were searched, selecting on half the questions and scoring on the other half. Dense retrieval beat BM25 at every chunk size; chunk size and semantic splitting made no reliable difference (18 test questions, intervals about +/-0.2), and the dev-selected configuration did not beat the shipped default on the held-out half, so the default stays.
 
 ### Gap analysis (`docs/gap_eval.md`)
 
@@ -49,10 +49,6 @@ What this means in practice:
 - Things that did not work are recorded in the report: a German-only query (English text scored lower regardless of meaning), a threshold-tuning bug, and a small zero-shot LLM verifier that was worse than plain similarity.
 
 On the included example policy (`sample-data/company-docs/example_datenschutzrichtlinie.txt`, hand-written) the analysis finds the DPO, processing agreements and 72-hour breach process, flags records of processing, deletion, consent, NIS2 reporting, transfer safeguards for the US vendors and chatbot oversight as open, and sends the security measures to review: 9 of 10 as intended, one conservative. That is one document, shown as a demo.
-
-## Merged projects
-
-The Annex IV draft comes from the former Statuta repo, which covered the same three regulations. Statuta listed eight points; this version has all nine and takes its findings from PrivacyPilot's own gap analysis. Statuta's relevance classifier was not moved because the repo had no trained model for it.
 
 ## Known limitations
 
